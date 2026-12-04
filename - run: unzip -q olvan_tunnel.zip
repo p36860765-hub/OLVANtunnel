@@ -1,0 +1,26 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q olvan.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Build
+        working-directory: tunnel_app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash ci_build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: olvan-apk
+          path: tunnel_app/build/app/outputs/flutter-apk/app-release.apk
